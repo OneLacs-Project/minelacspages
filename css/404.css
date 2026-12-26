@@ -10,17 +10,6 @@
     z-index: var(--z-content);
 }
 
-.error-page__ghost {
-    font-size: 2.75rem;
-    margin-bottom: 12px;
-    animation: ghostFloat 3.5s ease-in-out infinite;
-}
-
-@keyframes ghostFloat {
-    0%, 100% { transform: translateY(0); }
-    50%       { transform: translateY(-10px); }
-}
-
 .error-page__code {
     font-size: clamp(4.5rem, 15vw, 7.5rem);
     font-weight: 700;

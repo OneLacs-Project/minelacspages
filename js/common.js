@@ -268,6 +268,7 @@
             '.install-step',
             '.release-card',
             '.launcher-tip',
+            '.error-page__btn',
         ].join(', ');
 
         let width = 0;
