@@ -253,9 +253,12 @@
         const PEAK_OFFSET = 6;
         const OUTLINE_FALLOFF = 30;
         const WAVE_FEATHER = 120;
-        const LERP = 0.14;
-        const SPREAD_LERP = 0.06;
-        const FADE_OUT_LERP = 0.09;
+        const CURSOR_SPEED = 24;
+        const STRENGTH_SPEED = 14;
+        const BOX_IN_SPEED = 10;
+        const SPREAD_SPEED = 4.2;
+        const FADE_OUT_SPEED = 6.5;
+        const TAU = Math.PI * 2;
 
         const TARGET_SELECTOR = [
             '.hero__btn',
@@ -275,6 +278,7 @@
         let height = 0;
         let dpr = 1;
         let rafId = null;
+        let lastFrameTime = 0;
 
         let targetX = -9999;
         let targetY = -9999;
@@ -284,6 +288,7 @@
         let curStrength = 0;
 
         let hoveredEl = null;
+        let hoveredRadius = 0;
         let curBox = null;
         let targetBox = null;
         let boxStrength = 0;
@@ -294,13 +299,19 @@
         let originRelY = 0;
 
         let lastScrollY = window.scrollY;
+        let pointerDirty = false;
+        let scrollDirty = false;
         let needsDraw = true;
+        let palette = null;
+        let basePattern = null;
 
-        function readBox(el) {
+        function readBox(el, cachedRadius) {
             if (!el || !el.isConnected) return null;
             const r = el.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) return null;
-            const rawRadius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+            const rawRadius = typeof cachedRadius === 'number'
+                ? cachedRadius
+                : (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
             return {
                 x: r.left,
                 y: r.top,
@@ -310,24 +321,35 @@
             };
         }
 
-        function roundedRectDist(px, py, box) {
-            const hw = box.w * 0.5;
-            const hh = box.h * 0.5;
-            const cx = box.x + hw;
-            const cy = box.y + hh;
-            const r = Math.min(box.r, hw, hh);
-            const qx = Math.abs(px - cx) - (hw - r);
-            const qy = Math.abs(py - cy) - (hh - r);
-            const ox = Math.max(qx, 0);
-            const oy = Math.max(qy, 0);
-            return Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
-        }
-
         function getPalette() {
             const isLight = document.documentElement.getAttribute('data-theme') === 'light';
             return isLight
                 ? { rgb: '20, 20, 22', br: 20, bg: 20, bb: 22, baseAlpha: 0.14, cursorAlpha: 0.30, peakAlpha: 0.58 }
                 : { rgb: '255, 255, 255', br: 255, bg: 255, bb: 255, baseAlpha: 0.16, cursorAlpha: 0.34, peakAlpha: 0.68 };
+        }
+
+        function rebuildBasePattern() {
+            palette = getPalette();
+            const tilePx = Math.max(1, Math.round(SPACING * dpr));
+            const tile = document.createElement('canvas');
+            tile.width = tilePx;
+            tile.height = tilePx;
+            const tctx = tile.getContext('2d');
+            if (!tctx) {
+                basePattern = null;
+                return;
+            }
+            const scale = tilePx / SPACING;
+            tctx.fillStyle = `rgba(${palette.rgb}, ${palette.baseAlpha})`;
+            tctx.beginPath();
+            tctx.arc(tilePx * 0.5, tilePx * 0.5, BASE_RADIUS * scale, 0, TAU);
+            tctx.fill();
+
+            const pat = ctx.createPattern(tile, 'repeat');
+            if (pat && typeof pat.setTransform === 'function' && typeof DOMMatrix === 'function') {
+                pat.setTransform(new DOMMatrix().scale(SPACING / tilePx));
+            }
+            basePattern = pat;
         }
 
         function resize() {
@@ -337,6 +359,7 @@
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            rebuildBasePattern();
             needsDraw = true;
             schedule();
         }
@@ -347,7 +370,8 @@
             if (match !== hoveredEl) {
                 hoveredEl = match;
                 if (hoveredEl) {
-                    const b = readBox(hoveredEl);
+                    hoveredRadius = parseFloat(getComputedStyle(hoveredEl).borderTopLeftRadius) || 0;
+                    const b = readBox(hoveredEl, hoveredRadius);
                     if (b) {
                         targetBox = b;
                         curBox = { ...b };
@@ -359,91 +383,102 @@
                         targetBoxStrength = 1;
                     }
                 } else {
+                    hoveredRadius = 0;
                     targetBoxStrength = 0;
                     targetSpread = 0;
                 }
             } else if (hoveredEl) {
-                const b = readBox(hoveredEl);
+                const b = readBox(hoveredEl, hoveredRadius);
                 if (b) {
                     targetBox = b;
-                    originRelX += ((x - b.x) - originRelX) * 0.08;
-                    originRelY += ((y - b.y) - originRelY) * 0.08;
+                    curBox = b;
+                    originRelX += ((x - b.x) - originRelX) * 0.12;
+                    originRelY += ((y - b.y) - originRelY) * 0.12;
                 }
             }
         }
 
-        function draw() {
+        function draw(now) {
             rafId = null;
-            if (document.visibilityState === 'hidden') return;
+            if (document.visibilityState === 'hidden') {
+                lastFrameTime = 0;
+                return;
+            }
 
-            // Keep outline glued to hovered element while scrolling or animating
-            if (hoveredEl) {
-                const fresh = readBox(hoveredEl);
+            const dt = lastFrameTime > 0
+                ? Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001))
+                : 1 / 60;
+            lastFrameTime = now;
+
+            const scrollY = window.scrollY;
+            const scrolled = scrollY !== lastScrollY;
+
+            // Run hit-testing at most once per frame instead of on every mousemove/pointermove
+            if ((pointerDirty || scrollDirty || scrolled) && targetX !== -9999 && targetStrength > 0) {
+                setHoveredFromPoint(targetX, targetY);
+            } else if (hoveredEl) {
+                const fresh = readBox(hoveredEl, hoveredRadius);
                 if (fresh) {
                     targetBox = fresh;
                     curBox = fresh;
                 } else {
                     hoveredEl = null;
+                    hoveredRadius = 0;
                     targetBoxStrength = 0;
                     targetSpread = 0;
                 }
-            } else if (curBox && targetBox && lastScrollY !== window.scrollY) {
-                const dy = lastScrollY - window.scrollY;
+            } else if (curBox && targetBox && scrolled) {
+                const dy = lastScrollY - scrollY;
                 curBox.y += dy;
                 targetBox.y += dy;
             }
+            pointerDirty = false;
+            scrollDirty = false;
+
+            const cursorAlphaStep = 1 - Math.exp(-CURSOR_SPEED * dt);
+            const strengthStep = 1 - Math.exp(-STRENGTH_SPEED * dt);
+            const boxInStep = 1 - Math.exp(-BOX_IN_SPEED * dt);
+            const spreadStep = 1 - Math.exp(-SPREAD_SPEED * dt);
+            const fadeOutStep = 1 - Math.exp(-FADE_OUT_SPEED * dt);
 
             if ((curX === -9999 || curStrength < 0.01) && targetX !== -9999) {
                 curX = targetX;
                 curY = targetY;
             } else {
-                curX += (targetX - curX) * LERP;
-                curY += (targetY - curY) * LERP;
+                curX += (targetX - curX) * cursorAlphaStep;
+                curY += (targetY - curY) * cursorAlphaStep;
             }
-            curStrength += (targetStrength - curStrength) * LERP;
+            curStrength += (targetStrength - curStrength) * strengthStep;
 
-            const strengthRate = targetBoxStrength > boxStrength ? LERP : FADE_OUT_LERP;
-            boxStrength += (targetBoxStrength - boxStrength) * strengthRate;
-            spreadProgress += (targetSpread - spreadProgress) * (targetSpread > spreadProgress ? SPREAD_LERP : FADE_OUT_LERP);
+            boxStrength += (targetBoxStrength - boxStrength) * (targetBoxStrength > boxStrength ? boxInStep : fadeOutStep);
+            spreadProgress += (targetSpread - spreadProgress) * (targetSpread > spreadProgress ? spreadStep : fadeOutStep);
 
-            const scrollY = window.scrollY;
             const offsetY = -(((scrollY % SPACING) + SPACING) % SPACING);
-            const { rgb, br, bg, bb, baseAlpha, cursorAlpha, peakAlpha } = getPalette();
+            const startX = (width % SPACING) * 0.5;
+            if (!palette) rebuildBasePattern();
+            const { br, bg, bb, baseAlpha, cursorAlpha, peakAlpha } = palette;
 
             ctx.clearRect(0, 0, width, height);
 
+            // 1. Base dot grid in a single GPU fillRect via cached CanvasPattern
+            if (basePattern) {
+                const patX = startX - SPACING * 0.5;
+                const patY = offsetY - SPACING * 0.5;
+                ctx.save();
+                ctx.translate(patX, patY);
+                ctx.fillStyle = basePattern;
+                ctx.fillRect(-patX, -patY, width, height);
+                ctx.restore();
+            }
+
             const cols = Math.ceil(width / SPACING) + 2;
             const rows = Math.ceil(height / SPACING) + 2;
-            const startX = (width % SPACING) * 0.5;
             const cursorInfSq = CURSOR_INFLUENCE * CURSOR_INFLUENCE;
             const hasCursor = curStrength > 0.01;
             const hasBox = Boolean(curBox && boxStrength > 0.01 && spreadProgress > 0.005);
             const pad = OUTLINE_FALLOFF + PEAK_OFFSET + 6;
 
-            // 1. Base dot layer (single path for fast crisp rendering)
-            ctx.fillStyle = `rgba(${rgb}, ${baseAlpha})`;
-            ctx.beginPath();
-            for (let r = 0; r < rows; r++) {
-                const y = r * SPACING + offsetY;
-                for (let c = 0; c < cols; c++) {
-                    const x = startX + (c - 1) * SPACING;
-                    if (hasCursor) {
-                        const dx = x - curX;
-                        const dy = y - curY;
-                        if (dx * dx + dy * dy < cursorInfSq) continue;
-                    }
-                    if (hasBox
-                        && x >= curBox.x - pad && x <= curBox.x + curBox.w + pad
-                        && y >= curBox.y - pad && y <= curBox.y + curBox.h + pad) {
-                        continue;
-                    }
-                    ctx.moveTo(x + BASE_RADIUS, y);
-                    ctx.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
-                }
-            }
-            ctx.fill();
-
-            // 2. Active dots: subtle cursor swell + organic mycelium outline creeping from cursor
+            // 2. Active dots only: cursor swell + organic mycelium outline creeping from cursor
             if (hasCursor || hasBox) {
                 let minCol = cols;
                 let maxCol = -1;
@@ -466,11 +501,30 @@
                 const isLight = br < 128;
                 const seedX = hasBox ? curBox.x + originRelX : 0;
                 const seedY = hasBox ? curBox.y + originRelY : 0;
-                const maxSpan = hasBox ? Math.hypot(curBox.w, curBox.h) + pad + WAVE_FEATHER * 0.6 : 1;
+                const boxHw = hasBox ? curBox.w * 0.5 : 0;
+                const boxHh = hasBox ? curBox.h * 0.5 : 0;
+                const boxCx = hasBox ? curBox.x + boxHw : 0;
+                const boxCy = hasBox ? curBox.y + boxHh : 0;
+                const boxR = hasBox ? Math.min(curBox.r, boxHw, boxHh) : 0;
+                const boxInnerW = boxHw - boxR;
+                const boxInnerH = boxHh - boxR;
+                const boxMinX = hasBox ? curBox.x - pad : 0;
+                const boxMaxX = hasBox ? curBox.x + curBox.w + pad : 0;
+                const boxMinY = hasBox ? curBox.y - pad : 0;
+                const boxMaxY = hasBox ? curBox.y + curBox.h + pad : 0;
+                const maxSpan = hasBox ? Math.sqrt(curBox.w * curBox.w + curBox.h * curBox.h) + pad + WAVE_FEATHER * 0.6 : 1;
+                const invMaxSpan = 1 / maxSpan;
+                const invGradSpan = 1 / Math.max(1, maxSpan * 0.82);
                 const waveRadius = spreadProgress * maxSpan;
+                const invCursorInf = 1 / CURSOR_INFLUENCE;
+                const invFalloff = 1 / OUTLINE_FALLOFF;
+                const invWaveFeather = 1 / WAVE_FEATHER;
 
                 for (let r = minRow; r <= maxRow; r++) {
                     const y = r * SPACING + offsetY;
+                    const inBoxY = hasBox && y >= boxMinY && y <= boxMaxY;
+                    const docY = y + scrollY;
+
                     for (let c = minCol; c <= maxCol; c++) {
                         const x = startX + (c - 1) * SPACING;
 
@@ -480,49 +534,47 @@
                             const dy = y - curY;
                             const d2 = dx * dx + dy * dy;
                             if (d2 < cursorInfSq) {
-                                const t = 1 - Math.sqrt(d2) / CURSOR_INFLUENCE;
+                                const t = 1 - Math.sqrt(d2) * invCursorInf;
                                 cEased = t * t * (3 - 2 * t) * curStrength;
                             }
                         }
 
                         let oEased = 0;
                         let gradPos = 0.5;
-                        if (hasBox
-                            && x >= curBox.x - pad && x <= curBox.x + curBox.w + pad
-                            && y >= curBox.y - pad && y <= curBox.y + curBox.h + pad) {
-                            const dist = roundedRectDist(x, y, curBox);
+                        if (inBoxY && x >= boxMinX && x <= boxMaxX) {
+                            const qx = Math.abs(x - boxCx) - boxInnerW;
+                            const qy = Math.abs(y - boxCy) - boxInnerH;
+                            const ox = qx > 0 ? qx : 0;
+                            const oy = qy > 0 ? qy : 0;
+                            const inside = qx > qy ? qx : qy;
+                            const dist = Math.sqrt(ox * ox + oy * oy) + (inside < 0 ? inside : 0) - boxR;
                             const dFromPeak = dist >= 0
                                 ? Math.abs(dist - PEAK_OFFSET)
                                 : Math.abs(dist) + PEAK_OFFSET * 0.7;
+
                             if (dFromPeak < OUTLINE_FALLOFF) {
-                                const t = 1 - dFromPeak / OUTLINE_FALLOFF;
+                                const t = 1 - dFromPeak * invFalloff;
                                 const edgeEase = t * t * (3 - 2 * t);
 
-                                // Organic creeping mycelium wavefront expanding from cursor point
-                                const seedDist = Math.hypot(x - seedX, y - seedY);
-                                const docY = y + scrollY;
+                                const sdx = x - seedX;
+                                const sdy = y - seedY;
+                                const seedDist = Math.sqrt(sdx * sdx + sdy * sdy);
                                 const organicWarp = Math.sin(x * 0.055 + docY * 0.08) * 26
                                     + Math.cos(docY * 0.065 - x * 0.045) * 18;
-                                const wRaw = (waveRadius - (seedDist + organicWarp)) / WAVE_FEATHER;
-                                const wClamped = Math.max(0, Math.min(1, wRaw));
-                                const waveFactor = wClamped * wClamped * (3 - 2 * wClamped);
+                                const wRaw = (waveRadius - (seedDist + organicWarp)) * invWaveFeather;
+                                if (wRaw > 0) {
+                                    const wClamped = wRaw < 1 ? wRaw : 1;
+                                    const waveFactor = wClamped * wClamped * (3 - 2 * wClamped);
+                                    const distFade = 0.62 + 0.38 * Math.max(0, 1 - seedDist * invMaxSpan);
+                                    const vein = 0.86 + 0.14 * Math.sin(x * 0.12 - docY * 0.09);
 
-                                // Gentle falloff further from cursor so glow stays anchored organically
-                                const distFade = 0.62 + 0.38 * Math.max(0, 1 - seedDist / maxSpan);
-                                const vein = 0.86 + 0.14 * Math.sin(x * 0.12 - docY * 0.09);
-
-                                oEased = edgeEase * waveFactor * distFade * vein * boxStrength;
-                                gradPos = Math.max(0, Math.min(1, seedDist / Math.max(1, maxSpan * 0.82)));
+                                    oEased = edgeEase * waveFactor * distFade * vein * boxStrength;
+                                    gradPos = Math.min(1, seedDist * invGradSpan);
+                                }
                             }
                         }
 
-                        if (cEased === 0 && oEased === 0) {
-                            ctx.fillStyle = `rgba(${rgb}, ${baseAlpha})`;
-                            ctx.beginPath();
-                            ctx.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
-                            ctx.fill();
-                            continue;
-                        }
+                        if (cEased === 0 && oEased === 0) continue;
 
                         const radius = Math.max(
                             BASE_RADIUS + (MAX_CURSOR_RADIUS - BASE_RADIUS) * cEased,
@@ -533,7 +585,6 @@
                             baseAlpha + (peakAlpha - baseAlpha) * oEased
                         );
 
-                        // Soft blend into warm orange (#FF8C00) near cursor -> gold (#FFD700) outward
                         const colorMix = Math.min(1, oEased * 1.15 + cEased * 0.25);
                         const targetG = isLight
                             ? Math.round(115 + 65 * gradPos)
@@ -542,25 +593,28 @@
                         const cg = Math.round(bg + (targetG - bg) * colorMix);
                         const cb = Math.round(bb * (1 - colorMix));
 
-                        ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+                        ctx.clearRect(x - 1.5, y - 1.5, 3, 3);
+                        ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
                         ctx.beginPath();
-                        ctx.arc(x, y, radius, 0, Math.PI * 2);
+                        ctx.arc(x, y, radius, 0, TAU);
                         ctx.fill();
                     }
                 }
             }
 
-            const distToTarget = Math.hypot(targetX - curX, targetY - curY);
-            const stillMoving = distToTarget > 0.25
+            const distSq = (targetX - curX) * (targetX - curX) + (targetY - curY) * (targetY - curY);
+            const stillMoving = distSq > 0.09
                 || Math.abs(targetStrength - curStrength) > 0.005
                 || Math.abs(targetBoxStrength - boxStrength) > 0.005
                 || Math.abs(targetSpread - spreadProgress) > 0.004
-                || lastScrollY !== scrollY;
+                || scrolled;
             lastScrollY = scrollY;
             needsDraw = false;
 
             if (stillMoving) {
                 schedule();
+            } else {
+                lastFrameTime = 0;
             }
         }
 
@@ -571,18 +625,17 @@
 
         window.addEventListener('resize', resize, { passive: true });
         window.addEventListener('scroll', () => {
-            if (targetX !== -9999 && targetStrength > 0) {
-                setHoveredFromPoint(targetX, targetY);
-            }
+            scrollDirty = true;
             needsDraw = true;
             schedule();
         }, { passive: true });
 
         function onPointerMove(x, y) {
+            if (x === targetX && y === targetY && targetStrength === 1) return;
             targetX = x;
             targetY = y;
             targetStrength = 1;
-            setHoveredFromPoint(x, y);
+            pointerDirty = true;
             schedule();
         }
 
@@ -598,25 +651,31 @@
         document.documentElement.addEventListener('mouseleave', () => {
             targetStrength = 0;
             hoveredEl = null;
+            hoveredRadius = 0;
             targetBoxStrength = 0;
+            targetSpread = 0;
             schedule();
         });
 
         window.addEventListener('blur', () => {
             targetStrength = 0;
             hoveredEl = null;
+            hoveredRadius = 0;
             targetBoxStrength = 0;
+            targetSpread = 0;
             schedule();
         });
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && needsDraw) {
+                lastFrameTime = 0;
                 schedule();
             }
         });
 
         if (typeof MutationObserver === 'function') {
             new MutationObserver(() => {
+                rebuildBasePattern();
                 needsDraw = true;
                 schedule();
             }).observe(document.documentElement, {
