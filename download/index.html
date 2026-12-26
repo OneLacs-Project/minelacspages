@@ -2,36 +2,85 @@
 <html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <script>if (history.scrollRestoration) history.scrollRestoration = 'manual';</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Скачать сборку - MineLacs</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'self'; object-src 'none'; form-action 'self';">
+    <script src="../js/theme-init.js"></script>
+    <title>Скачать сборку — MineLacs</title>
     <meta name="description" content="Скачайте актуальную сборку модов MineLacs для Minecraft. Доступна в форматах .zip и .mrpack.">
-    <meta property="og:title" content="Скачать сборку - MineLacs">
+    <meta property="og:title" content="Скачать сборку — MineLacs">
     <meta property="og:description" content="Актуальная сборка модов MineLacs для Minecraft.">
-    <meta property="og:image" content="https://minelacs.fun/images/logo.png">
-    <meta property="og:url" content="https://minelacs.fun/download/">
+    <meta property="og:image" content="https://minelacs.online/images/logo.png">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="553">
+    <meta property="og:image:alt" content="Логотип Minecraft сервера MineLacs">
+    <meta property="og:url" content="https://minelacs.online/download/">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="MineLacs">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Скачать сборку — MineLacs">
+    <meta name="twitter:description" content="Актуальная сборка модов MineLacs для Minecraft.">
+    <meta name="twitter:image" content="https://minelacs.online/images/logo.png">
     <meta name="theme-color" content="#FF8C00">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://minotar.net https://mc-heads.net data: blob:; connect-src 'self' https://api.github.com;">
-    <link rel="canonical" href="https://minelacs.fun/download/">
+    <link rel="canonical" href="https://minelacs.online/download/">
     <link rel="icon" type="image/png" href="../images/favicon.png">
+    <link rel="apple-touch-icon" href="../images/favicon.png">
+    <link rel="manifest" href="../site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="download.css">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css?v=14">
+    <link rel="stylesheet" href="download.css?v=5">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebPage",
+                "name": "Скачать сборку — MineLacs",
+                "url": "https://minelacs.online/download/",
+                "description": "Скачайте актуальную сборку модов MineLacs для Minecraft в форматах .zip и .mrpack.",
+                "inLanguage": "ru"
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Главная",
+                        "item": "https://minelacs.online/"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Скачать сборку",
+                        "item": "https://minelacs.online/download/"
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
+    <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":16747520,"components":[{"type":9,"components":[{"type":10,"content":"## Скачать сборку — MineLacs\nАктуальная версия модпака в форматах .mrpack (Modrinth / Prism) и .zip для ручной установки.\n-# Для автообновления и встроенной Java рекомендуем OneLauncher"}],"accessory":{"type":11,"media":{"url":"https://minelacs.online/images/embed-logo.png"}}},{"type":14,"divider":true,"spacing":1},{"type":1,"components":[{"type":2,"style":5,"label":"Скачать сборку","url":"https://minelacs.online/download/"},{"type":2,"style":5,"label":"OneLauncher","url":"https://minelacs.online/onelauncher/"},{"type":2,"style":5,"label":"Как зайти?","url":"https://wiki.minelacs.online/wiki/how-to-join"}]}]}}</script>
 </head>
-<body>
+<body data-page="download">
+    <a href="#main-content" class="skip-link">Перейти к содержимому</a>
 
-    <div class="preloader" id="preloader">
-        <img src="../images/logo.png" alt="" class="preloader__logo" width="64" height="48">
+    <div class="preloader" id="preloader" aria-hidden="true">
+        <img src="../images/logo.png" alt="" class="preloader__logo" width="64" height="35">
     </div>
 
     <noscript>
         <div class="noscript-banner">
             <div>
                 <p class="noscript-banner__title">JavaScript отключён</p>
-                <p class="noscript-banner__text">Для работы сайта MineLacs необходим JavaScript.</p>
+                <p class="noscript-banner__text">Для полной работы сайта MineLacs (меню, загрузка актуальных релизов сборки) необходим JavaScript. Включите его в настройках браузера.</p>
+                <div class="noscript-banner__links">
+                    <a href="../">Главная</a>
+                    <a href="../onelauncher/">OneLauncher</a>
+                    <a href="https://github.com/OneLacs-Project/minelacspages/releases/latest" target="_blank" rel="noopener noreferrer">Релизы на GitHub</a>
+                </div>
             </div>
         </div>
     </noscript>
@@ -42,14 +91,14 @@
     <!-- Mobile Menu -->
     <div class="mobile-menu" id="mobileMenu"></div>
 
-    <main>
-        <section class="download-section" id="download">
+    <main id="main-content">
+        <section class="page-section" id="download">
             <div class="container">
 
                 <!-- Заголовок -->
                 <div class="download-header reveal">
                     <div class="download-header__icon">
-                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                             <polyline points="7 10 12 15 17 10"/>
                             <line x1="12" y1="15" x2="12" y2="3"/>
@@ -60,62 +109,77 @@
                 </div>
 
                 <!-- Карточка релиза (заполняется JS) -->
-                <div class="release-card reveal" id="releaseCard">
+                <div class="release-card reveal" id="releaseCard" aria-live="polite">
                     <div class="release-loading" id="releaseLoading">
-                        <div class="spinner"></div>
+                        <div class="spinner" aria-hidden="true"></div>
                         <p>Загрузка информации о сборке...</p>
                     </div>
-                    <div class="release-error" id="releaseError" style="display:none;">
-                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="release-error" id="releaseError" hidden>
+                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"/>
                             <line x1="12" y1="8" x2="12" y2="12"/>
                             <line x1="12" y1="16" x2="12.01" y2="16"/>
                         </svg>
                         <p>Не удалось загрузить данные о сборке.</p>
-                        <button class="release-error__retry" id="retryBtn">Попробовать снова</button>
+                        <button type="button" class="btn-retry" id="retryBtn">Попробовать снова</button>
                     </div>
-                    <div class="release-content" id="releaseContent" style="display:none;">
+                    <div class="release-content" id="releaseContent" hidden>
+                        <div class="release-stale-notice" id="releaseStale" hidden>
+                            Показана сохранённая версия — GitHub API временно недоступен.
+                        </div>
                         <div class="release-info">
-                            <h2 class="release-info__name" id="releaseName"></h2>
+                            <h2 class="release-info__name" id="releaseName">Актуальная версия</h2>
                             <div class="release-info__meta">
-                                <span class="release-meta__date" id="releaseDate">
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span class="release-meta__item" id="releaseDate">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                     <span id="releaseDateText"></span>
                                 </span>
-                                <span class="release-meta__downloads" id="releaseDownloads">
-                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span class="release-meta__item" id="releaseDownloads">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                     <span id="releaseDownloadsText"></span>
                                 </span>
                             </div>
                         </div>
-                        <div class="release-downloads" id="releaseDownloadBtns"></div>
+                        <div class="release-actions" id="releaseDownloadBtns"></div>
+                        <p class="release-hint" id="releaseHint" hidden></p>
                     </div>
                 </div>
 
+                <!-- Рекомендация OneLauncher -->
+                <a href="../onelauncher/" class="launcher-tip reveal">
+                    <picture>
+                        <source srcset="../images/onelauncher.webp" type="image/webp">
+                        <img src="../images/onelauncher.png" alt="" class="launcher-tip__logo" width="36" height="36">
+                    </picture>
+                    <div class="launcher-tip__info">
+                        <p class="launcher-tip__title">Проще через OneLauncher</p>
+                        <p class="launcher-tip__desc">Сборка обновляется сама, Java уже внутри — без ручной установки.</p>
+                    </div>
+                    <span class="launcher-tip__arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </span>
+                </a>
+
                 <!-- Как установить -->
                 <div class="install-guide reveal">
-                    <h2 class="install-guide__title">Как установить?</h2>
+                    <div class="install-guide__header">
+                        <h2 class="install-guide__title">Как установить?</h2>
+                    </div>
                     <div class="install-steps">
                         <div class="install-step">
-                            <div class="install-step__number">1</div>
-                            <div class="install-step__content">
-                                <h3 class="install-step__title">Скачай сборку</h3>
-                                <p class="install-step__desc">Выбери формат: <strong>.zip</strong> для ручной установки или <strong>.mrpack</strong> для импорта в лаунчер (Modrinth/Prism).</p>
-                            </div>
+                            <div class="install-step__number" aria-hidden="true">1</div>
+                            <h3 class="install-step__title">Скачай сборку</h3>
+                            <p class="install-step__desc">Выбери <strong>.mrpack</strong> для импорта в Modrinth / Prism или <strong>.zip</strong> для ручной установки.</p>
                         </div>
                         <div class="install-step">
-                            <div class="install-step__number">2</div>
-                            <div class="install-step__content">
-                                <h3 class="install-step__title">Установи</h3>
-                                <p class="install-step__desc"><strong>.mrpack</strong> - открой файл через Modrinth App или Prism Launcher.<br><strong>.zip</strong> - распакуй в папку <code>.minecraft</code>.</p>
-                            </div>
+                            <div class="install-step__number" aria-hidden="true">2</div>
+                            <h3 class="install-step__title">Установи</h3>
+                            <p class="install-step__desc">Открой <strong>.mrpack</strong> через лаунчер или распакуй <strong>.zip</strong> в папку <code>.minecraft</code>.</p>
                         </div>
                         <div class="install-step">
-                            <div class="install-step__number">3</div>
-                            <div class="install-step__content">
-                                <h3 class="install-step__title">Играй!</h3>
-                                <p class="install-step__desc">Запусти Minecraft, выбери профиль MineLacs и подключись к серверу.</p>
-                            </div>
+                            <div class="install-step__number" aria-hidden="true">3</div>
+                            <h3 class="install-step__title">Играй!</h3>
+                            <p class="install-step__desc">Запусти Minecraft, выбери профиль MineLacs и подключись к серверу.</p>
                         </div>
                     </div>
                 </div>
@@ -127,11 +191,12 @@
     <!-- Footer -->
     <footer class="footer"></footer>
 
-    <button class="back-to-top" id="backToTop" aria-label="Наверх">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+    <button type="button" class="back-to-top" id="backToTop" aria-label="Наверх">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
     </button>
 
-    <script src="../js/common.js"></script>
-    <script src="download.js"></script>
+    <script src="../js/common.js?v=11"></script>
+    <script src="../js/github-release.js"></script>
+    <script src="download.js?v=3"></script>
 </body>
 </html>

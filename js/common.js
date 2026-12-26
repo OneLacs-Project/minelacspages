@@ -1,191 +1,735 @@
-// Disable browser scroll restoration to prevent page from jumping on refresh
-if (history.scrollRestoration) {
-    history.scrollRestoration = 'manual';
-}
+(() => {
+    'use strict';
 
-function initThemeToggle() {
-    const btn = document.getElementById('themeToggle');
-    const root = document.documentElement;
-    const saved = localStorage.getItem('minelacs-theme');
-    if (saved) root.setAttribute('data-theme', saved);
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        localStorage.setItem('minelacs-theme', next);
-    });
-}
-
-function initMobileMenu() {
-    const burger  = document.getElementById('burgerMenu');
-    const menu    = document.getElementById('mobileMenu');
-    const overlay = document.getElementById('mobileOverlay');
-    if (!burger || !menu) return;
-
-    const links = menu.querySelectorAll('.mobile-menu__link');
-
-    function close() {
-        menu.classList.remove('mobile-menu--open');
-        burger.classList.remove('burger-menu--open');
-        document.body.style.overflow = '';
+    function safeStorageGet(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (_) {
+            return null;
+        }
     }
 
-    burger.addEventListener('click', () => {
-        if (menu.classList.contains('mobile-menu--open')) {
-            close();
-        } else {
-            menu.classList.add('mobile-menu--open');
-            burger.classList.add('burger-menu--open');
-            document.body.style.overflow = 'hidden';
+    function safeStorageSet(key, value) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch (_) {
+            return false;
         }
-    });
+    }
 
-    if (overlay) overlay.addEventListener('click', close);
-    links.forEach(link => link.addEventListener('click', close));
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && menu.classList.contains('mobile-menu--open')) close();
-    });
-}
+    function prefersReducedMotion() {
+        return typeof window.matchMedia === 'function'
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
 
-function setCurrentYear() {
-    const el = document.getElementById('currentYear');
-    if (el) el.textContent = new Date().getFullYear();
-}
+    function detectPage() {
+        const declared = document.body?.dataset?.page;
+        if (declared === 'home' || declared === 'download' || declared === 'launcher') {
+            return declared;
+        }
+        const path = window.location.pathname;
+        if (/(?:^|\/)download(?:\/|$)/i.test(path)) return 'download';
+        if (/(?:^|\/)onelauncher(?:\/|$)/i.test(path)) return 'launcher';
+        return 'home';
+    }
 
-function initPreloader() {
-    const loader = document.getElementById('preloader');
-    if (!loader) return;
-    window.addEventListener('load', () => {
-        setTimeout(() => loader.classList.add('preloader--hidden'), 300);
-        setTimeout(() => loader.remove(), 800);
-    });
-}
-
-function initBackToTop() {
-    const btn = document.getElementById('backToTop');
-    if (!btn) return;
-    window.addEventListener('scroll', () => {
-        btn.classList.toggle('back-to-top--visible', window.scrollY > 500);
-    }, { passive: true });
-    btn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-}
-
-function initScrollReveal() {
-    const items = document.querySelectorAll('.reveal');
-    if (!items.length) return;
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) entry.target.classList.add('active');
+    function initThemeToggle() {
+        const btn = document.getElementById('themeToggle');
+        const root = document.documentElement;
+        const saved = safeStorageGet('minelacs-theme');
+        if (saved === 'dark' || saved === 'light') {
+            root.setAttribute('data-theme', saved);
+        }
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            safeStorageSet('minelacs-theme', next);
         });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    items.forEach(el => observer.observe(el));
-}
+    }
 
-// Duplicate marquee tracks so the infinite scroll animation works seamlessly.
-// Keeps only one set of items in the HTML; JS adds the copies.
-function initMarquee() {
-    document.querySelectorAll('.launcher-marquee__track').forEach(track => {
-        const originals = Array.from(track.children);
-        if (!originals.length) return;
-        // We need 3 total sets for the CSS animation (translateX -33.3%)
-        for (let i = 0; i < 2; i++) {
-            originals.forEach(item => track.appendChild(item.cloneNode(true)));
+    function initDropdowns() {
+        const dropdowns = Array.from(document.querySelectorAll('.nav__dropdown'));
+        if (!dropdowns.length) return;
+
+        function setOpen(dropdown, isOpen) {
+            dropdown.classList.toggle('nav__dropdown--open', isOpen);
+            const toggle = dropdown.querySelector('.nav__dropdown-toggle');
+            if (toggle) toggle.setAttribute('aria-expanded', String(isOpen));
         }
-    });
-}
 
-function insertLayout() {
-    const isSubPage = window.location.pathname.includes('/download') || window.location.pathname.includes('/onelauncher');
-    const pathPrefix = isSubPage ? '../' : '';
-    
-    let activePage = 'home';
-    if (window.location.pathname.includes('/download')) {
-        activePage = 'download';
-    } else if (window.location.pathname.includes('/onelauncher')) {
-        activePage = 'launcher';
+        function closeAll(except) {
+            dropdowns.forEach(d => {
+                if (d !== except) setOpen(d, false);
+            });
+        }
+
+        dropdowns.forEach(dropdown => {
+            const toggle = dropdown.querySelector('.nav__dropdown-toggle');
+            if (toggle) {
+                toggle.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const willOpen = !dropdown.classList.contains('nav__dropdown--open');
+                    closeAll(dropdown);
+                    setOpen(dropdown, willOpen);
+                });
+            }
+
+            dropdown.querySelectorAll('.dropdown__link').forEach(link => {
+                link.addEventListener('click', () => setOpen(dropdown, false));
+            });
+
+            dropdown.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && dropdown.classList.contains('nav__dropdown--open')) {
+                    setOpen(dropdown, false);
+                    toggle?.focus();
+                }
+            });
+        });
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.nav__dropdown')) {
+                closeAll(null);
+            }
+        });
     }
 
-    const header = document.getElementById('header');
-    if (header) {
-        const headerLogoHref = activePage === 'home' ? '#hero' : (pathPrefix || '/');
-        const headerLogoClass = activePage === 'home' ? 'header__logo' : 'header__logo header__logo--visible';
-        header.innerHTML = `
-            <div class="header__container">
-                <a href="${headerLogoHref}" class="${headerLogoClass}" id="headerLogo">
-                    <img src="${pathPrefix}images/logo.png" alt="MineLacs" width="44" height="32" loading="lazy">
-                </a>
-                <nav class="header__nav" id="headerNav">
-                    <a href="${pathPrefix}onelauncher/" class="nav__item nav__link ${activePage === 'launcher' ? 'nav__link--active' : ''}">Лаунчер</a>
-                    <div class="nav__item nav__dropdown">
-                        <a href="${activePage === 'home' ? '#hero' : pathPrefix}" class="nav__link ${activePage === 'home' ? 'nav__link--active' : ''}">
-                            Главная
-                            <svg class="nav__arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </a>
-                        <div class="dropdown__menu">
-                            <a href="${activePage === 'home' ? '#why-us' : pathPrefix + '#why-us'}" class="dropdown__link">Почему мы?</a>
-                            <a href="${activePage === 'home' ? '#team' : pathPrefix + '#team'}" class="dropdown__link">Команда</a>
-                            <a href="${activePage === 'home' ? '#faq' : pathPrefix + '#faq'}" class="dropdown__link">Частые вопросы</a>
-                            <a href="${activePage === 'home' ? '#links' : pathPrefix + '#links'}" class="dropdown__link">Наши ссылки</a>
+    function initMobileMenu() {
+        const burger = document.getElementById('burgerMenu');
+        const menu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('mobileOverlay');
+        if (!burger || !menu) return;
+
+        const links = Array.from(menu.querySelectorAll('.mobile-menu__link'));
+
+        function isOpen() {
+            return menu.classList.contains('mobile-menu--open');
+        }
+
+        function setMenuState(open, restoreFocus) {
+            menu.classList.toggle('mobile-menu--open', open);
+            menu.setAttribute('aria-hidden', String(!open));
+            burger.classList.toggle('burger-menu--open', open);
+            burger.setAttribute('aria-expanded', String(open));
+            document.body.classList.toggle('body--menu-open', open);
+
+            if (open && links.length) {
+                links[0].focus();
+            } else if (!open && restoreFocus) {
+                burger.focus();
+            }
+        }
+
+        burger.addEventListener('click', () => {
+            setMenuState(!isOpen(), isOpen());
+        });
+
+        if (overlay) {
+            overlay.addEventListener('click', () => setMenuState(false, true));
+        }
+
+        links.forEach(link => {
+            link.addEventListener('click', () => setMenuState(false, false));
+        });
+
+        document.addEventListener('keydown', e => {
+            if (!isOpen()) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                setMenuState(false, true);
+                return;
+            }
+
+            if (e.key === 'Tab') {
+                const focusables = [burger, ...links].filter(el => el && el.offsetParent !== null);
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        if (typeof window.matchMedia === 'function') {
+            const desktopMq = window.matchMedia('(min-width: 769px)');
+            const onDesktop = e => {
+                if (e.matches && isOpen()) {
+                    setMenuState(false, false);
+                }
+            };
+            if (desktopMq.addEventListener) {
+                desktopMq.addEventListener('change', onDesktop);
+            } else if (desktopMq.addListener) {
+                desktopMq.addListener(onDesktop);
+            }
+        }
+    }
+
+    function setCurrentYear() {
+        const el = document.getElementById('currentYear');
+        if (el) el.textContent = String(new Date().getFullYear());
+    }
+
+    function initPreloader() {
+        const loader = document.getElementById('preloader');
+        if (!loader) return;
+
+        let hidden = false;
+        function hide() {
+            if (hidden) return;
+            hidden = true;
+            const fadeDelay = 250;
+            const removeDelay = 750;
+            setTimeout(() => loader.classList.add('preloader--hidden'), fadeDelay);
+            setTimeout(() => loader.remove(), removeDelay);
+        }
+
+        if (document.readyState === 'complete') {
+            hide();
+        } else {
+            window.addEventListener('load', hide, { once: true });
+            setTimeout(hide, 4000);
+        }
+    }
+
+    function initBackToTop() {
+        const btn = document.getElementById('backToTop');
+        if (!btn) return;
+        window.addEventListener('scroll', () => {
+            btn.classList.toggle('back-to-top--visible', window.scrollY > 500);
+        }, { passive: true });
+        btn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    function initScrollReveal() {
+        const items = document.querySelectorAll('.reveal');
+        if (!items.length) return;
+
+        if (typeof IntersectionObserver === 'undefined') {
+            items.forEach(el => el.classList.add('active'));
+            return;
+        }
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        items.forEach(el => observer.observe(el));
+    }
+
+    function initInteractiveDots() {
+        if (document.querySelector('.dot-bg')) return;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'dot-bg';
+        canvas.setAttribute('aria-hidden', 'true');
+        document.body.prepend(canvas);
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            canvas.remove();
+            return;
+        }
+
+        const SPACING = 18;
+        const BASE_RADIUS = 0.65;
+        const MAX_CURSOR_RADIUS = 2.2;
+        const MAX_OUTLINE_RADIUS = 2.65;
+        const CURSOR_INFLUENCE = 140;
+        const PEAK_OFFSET = 6;
+        const OUTLINE_FALLOFF = 30;
+        const WAVE_FEATHER = 120;
+        const LERP = 0.14;
+        const SPREAD_LERP = 0.06;
+        const FADE_OUT_LERP = 0.09;
+
+        const TARGET_SELECTOR = [
+            '.hero__btn',
+            '.back-to-top',
+            '.team-card',
+            '.link-card',
+            '.faq-item',
+            '.faq-support',
+            '.feature-card',
+            '.install-step',
+            '.release-card',
+            '.launcher-tip',
+        ].join(', ');
+
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let rafId = null;
+
+        let targetX = -9999;
+        let targetY = -9999;
+        let curX = -9999;
+        let curY = -9999;
+        let targetStrength = 0;
+        let curStrength = 0;
+
+        let hoveredEl = null;
+        let curBox = null;
+        let targetBox = null;
+        let boxStrength = 0;
+        let targetBoxStrength = 0;
+        let spreadProgress = 0;
+        let targetSpread = 0;
+        let originRelX = 0;
+        let originRelY = 0;
+
+        let lastScrollY = window.scrollY;
+        let needsDraw = true;
+
+        function readBox(el) {
+            if (!el || !el.isConnected) return null;
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return null;
+            const rawRadius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+            return {
+                x: r.left,
+                y: r.top,
+                w: r.width,
+                h: r.height,
+                r: Math.min(rawRadius, r.width * 0.5, r.height * 0.5),
+            };
+        }
+
+        function roundedRectDist(px, py, box) {
+            const hw = box.w * 0.5;
+            const hh = box.h * 0.5;
+            const cx = box.x + hw;
+            const cy = box.y + hh;
+            const r = Math.min(box.r, hw, hh);
+            const qx = Math.abs(px - cx) - (hw - r);
+            const qy = Math.abs(py - cy) - (hh - r);
+            const ox = Math.max(qx, 0);
+            const oy = Math.max(qy, 0);
+            return Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r;
+        }
+
+        function getPalette() {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            return isLight
+                ? { rgb: '20, 20, 22', br: 20, bg: 20, bb: 22, baseAlpha: 0.14, cursorAlpha: 0.30, peakAlpha: 0.58 }
+                : { rgb: '255, 255, 255', br: 255, bg: 255, bb: 255, baseAlpha: 0.16, cursorAlpha: 0.34, peakAlpha: 0.68 };
+        }
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            needsDraw = true;
+            schedule();
+        }
+
+        function setHoveredFromPoint(x, y) {
+            const topEl = document.elementFromPoint(x, y);
+            const match = topEl ? topEl.closest(TARGET_SELECTOR) : null;
+            if (match !== hoveredEl) {
+                hoveredEl = match;
+                if (hoveredEl) {
+                    const b = readBox(hoveredEl);
+                    if (b) {
+                        targetBox = b;
+                        curBox = { ...b };
+                        originRelX = x - b.x;
+                        originRelY = y - b.y;
+                        spreadProgress = 0;
+                        targetSpread = 1;
+                        boxStrength = Math.max(boxStrength, 0.15);
+                        targetBoxStrength = 1;
+                    }
+                } else {
+                    targetBoxStrength = 0;
+                    targetSpread = 0;
+                }
+            } else if (hoveredEl) {
+                const b = readBox(hoveredEl);
+                if (b) {
+                    targetBox = b;
+                    originRelX += ((x - b.x) - originRelX) * 0.08;
+                    originRelY += ((y - b.y) - originRelY) * 0.08;
+                }
+            }
+        }
+
+        function draw() {
+            rafId = null;
+            if (document.visibilityState === 'hidden') return;
+
+            // Keep outline glued to hovered element while scrolling or animating
+            if (hoveredEl) {
+                const fresh = readBox(hoveredEl);
+                if (fresh) {
+                    targetBox = fresh;
+                    curBox = fresh;
+                } else {
+                    hoveredEl = null;
+                    targetBoxStrength = 0;
+                    targetSpread = 0;
+                }
+            } else if (curBox && targetBox && lastScrollY !== window.scrollY) {
+                const dy = lastScrollY - window.scrollY;
+                curBox.y += dy;
+                targetBox.y += dy;
+            }
+
+            if ((curX === -9999 || curStrength < 0.01) && targetX !== -9999) {
+                curX = targetX;
+                curY = targetY;
+            } else {
+                curX += (targetX - curX) * LERP;
+                curY += (targetY - curY) * LERP;
+            }
+            curStrength += (targetStrength - curStrength) * LERP;
+
+            const strengthRate = targetBoxStrength > boxStrength ? LERP : FADE_OUT_LERP;
+            boxStrength += (targetBoxStrength - boxStrength) * strengthRate;
+            spreadProgress += (targetSpread - spreadProgress) * (targetSpread > spreadProgress ? SPREAD_LERP : FADE_OUT_LERP);
+
+            const scrollY = window.scrollY;
+            const offsetY = -(((scrollY % SPACING) + SPACING) % SPACING);
+            const { rgb, br, bg, bb, baseAlpha, cursorAlpha, peakAlpha } = getPalette();
+
+            ctx.clearRect(0, 0, width, height);
+
+            const cols = Math.ceil(width / SPACING) + 2;
+            const rows = Math.ceil(height / SPACING) + 2;
+            const startX = (width % SPACING) * 0.5;
+            const cursorInfSq = CURSOR_INFLUENCE * CURSOR_INFLUENCE;
+            const hasCursor = curStrength > 0.01;
+            const hasBox = Boolean(curBox && boxStrength > 0.01 && spreadProgress > 0.005);
+            const pad = OUTLINE_FALLOFF + PEAK_OFFSET + 6;
+
+            // 1. Base dot layer (single path for fast crisp rendering)
+            ctx.fillStyle = `rgba(${rgb}, ${baseAlpha})`;
+            ctx.beginPath();
+            for (let r = 0; r < rows; r++) {
+                const y = r * SPACING + offsetY;
+                for (let c = 0; c < cols; c++) {
+                    const x = startX + (c - 1) * SPACING;
+                    if (hasCursor) {
+                        const dx = x - curX;
+                        const dy = y - curY;
+                        if (dx * dx + dy * dy < cursorInfSq) continue;
+                    }
+                    if (hasBox
+                        && x >= curBox.x - pad && x <= curBox.x + curBox.w + pad
+                        && y >= curBox.y - pad && y <= curBox.y + curBox.h + pad) {
+                        continue;
+                    }
+                    ctx.moveTo(x + BASE_RADIUS, y);
+                    ctx.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
+                }
+            }
+            ctx.fill();
+
+            // 2. Active dots: subtle cursor swell + organic mycelium outline creeping from cursor
+            if (hasCursor || hasBox) {
+                let minCol = cols;
+                let maxCol = -1;
+                let minRow = rows;
+                let maxRow = -1;
+
+                if (hasCursor) {
+                    minCol = Math.min(minCol, Math.max(0, Math.floor((curX - CURSOR_INFLUENCE - startX) / SPACING) + 1));
+                    maxCol = Math.max(maxCol, Math.min(cols - 1, Math.ceil((curX + CURSOR_INFLUENCE - startX) / SPACING) + 1));
+                    minRow = Math.min(minRow, Math.max(0, Math.floor((curY - CURSOR_INFLUENCE - offsetY) / SPACING)));
+                    maxRow = Math.max(maxRow, Math.min(rows - 1, Math.ceil((curY + CURSOR_INFLUENCE - offsetY) / SPACING)));
+                }
+                if (hasBox) {
+                    minCol = Math.min(minCol, Math.max(0, Math.floor((curBox.x - pad - startX) / SPACING) + 1));
+                    maxCol = Math.max(maxCol, Math.min(cols - 1, Math.ceil((curBox.x + curBox.w + pad - startX) / SPACING) + 1));
+                    minRow = Math.min(minRow, Math.max(0, Math.floor((curBox.y - pad - offsetY) / SPACING)));
+                    maxRow = Math.max(maxRow, Math.min(rows - 1, Math.ceil((curBox.y + curBox.h + pad - offsetY) / SPACING)));
+                }
+
+                const isLight = br < 128;
+                const seedX = hasBox ? curBox.x + originRelX : 0;
+                const seedY = hasBox ? curBox.y + originRelY : 0;
+                const maxSpan = hasBox ? Math.hypot(curBox.w, curBox.h) + pad + WAVE_FEATHER * 0.6 : 1;
+                const waveRadius = spreadProgress * maxSpan;
+
+                for (let r = minRow; r <= maxRow; r++) {
+                    const y = r * SPACING + offsetY;
+                    for (let c = minCol; c <= maxCol; c++) {
+                        const x = startX + (c - 1) * SPACING;
+
+                        let cEased = 0;
+                        if (hasCursor) {
+                            const dx = x - curX;
+                            const dy = y - curY;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 < cursorInfSq) {
+                                const t = 1 - Math.sqrt(d2) / CURSOR_INFLUENCE;
+                                cEased = t * t * (3 - 2 * t) * curStrength;
+                            }
+                        }
+
+                        let oEased = 0;
+                        let gradPos = 0.5;
+                        if (hasBox
+                            && x >= curBox.x - pad && x <= curBox.x + curBox.w + pad
+                            && y >= curBox.y - pad && y <= curBox.y + curBox.h + pad) {
+                            const dist = roundedRectDist(x, y, curBox);
+                            const dFromPeak = dist >= 0
+                                ? Math.abs(dist - PEAK_OFFSET)
+                                : Math.abs(dist) + PEAK_OFFSET * 0.7;
+                            if (dFromPeak < OUTLINE_FALLOFF) {
+                                const t = 1 - dFromPeak / OUTLINE_FALLOFF;
+                                const edgeEase = t * t * (3 - 2 * t);
+
+                                // Organic creeping mycelium wavefront expanding from cursor point
+                                const seedDist = Math.hypot(x - seedX, y - seedY);
+                                const docY = y + scrollY;
+                                const organicWarp = Math.sin(x * 0.055 + docY * 0.08) * 26
+                                    + Math.cos(docY * 0.065 - x * 0.045) * 18;
+                                const wRaw = (waveRadius - (seedDist + organicWarp)) / WAVE_FEATHER;
+                                const wClamped = Math.max(0, Math.min(1, wRaw));
+                                const waveFactor = wClamped * wClamped * (3 - 2 * wClamped);
+
+                                // Gentle falloff further from cursor so glow stays anchored organically
+                                const distFade = 0.62 + 0.38 * Math.max(0, 1 - seedDist / maxSpan);
+                                const vein = 0.86 + 0.14 * Math.sin(x * 0.12 - docY * 0.09);
+
+                                oEased = edgeEase * waveFactor * distFade * vein * boxStrength;
+                                gradPos = Math.max(0, Math.min(1, seedDist / Math.max(1, maxSpan * 0.82)));
+                            }
+                        }
+
+                        if (cEased === 0 && oEased === 0) {
+                            ctx.fillStyle = `rgba(${rgb}, ${baseAlpha})`;
+                            ctx.beginPath();
+                            ctx.arc(x, y, BASE_RADIUS, 0, Math.PI * 2);
+                            ctx.fill();
+                            continue;
+                        }
+
+                        const radius = Math.max(
+                            BASE_RADIUS + (MAX_CURSOR_RADIUS - BASE_RADIUS) * cEased,
+                            BASE_RADIUS + (MAX_OUTLINE_RADIUS - BASE_RADIUS) * oEased
+                        );
+                        const alpha = Math.max(
+                            baseAlpha + (cursorAlpha - baseAlpha) * cEased,
+                            baseAlpha + (peakAlpha - baseAlpha) * oEased
+                        );
+
+                        // Soft blend into warm orange (#FF8C00) near cursor -> gold (#FFD700) outward
+                        const colorMix = Math.min(1, oEased * 1.15 + cEased * 0.25);
+                        const targetG = isLight
+                            ? Math.round(115 + 65 * gradPos)
+                            : Math.round(140 + 75 * gradPos);
+                        const cr = Math.round(br + (255 - br) * colorMix);
+                        const cg = Math.round(bg + (targetG - bg) * colorMix);
+                        const cb = Math.round(bb * (1 - colorMix));
+
+                        ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+                        ctx.beginPath();
+                        ctx.arc(x, y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            const distToTarget = Math.hypot(targetX - curX, targetY - curY);
+            const stillMoving = distToTarget > 0.25
+                || Math.abs(targetStrength - curStrength) > 0.005
+                || Math.abs(targetBoxStrength - boxStrength) > 0.005
+                || Math.abs(targetSpread - spreadProgress) > 0.004
+                || lastScrollY !== scrollY;
+            lastScrollY = scrollY;
+            needsDraw = false;
+
+            if (stillMoving) {
+                schedule();
+            }
+        }
+
+        function schedule() {
+            if (rafId !== null || document.visibilityState === 'hidden') return;
+            rafId = requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('scroll', () => {
+            if (targetX !== -9999 && targetStrength > 0) {
+                setHoveredFromPoint(targetX, targetY);
+            }
+            needsDraw = true;
+            schedule();
+        }, { passive: true });
+
+        function onPointerMove(x, y) {
+            targetX = x;
+            targetY = y;
+            targetStrength = 1;
+            setHoveredFromPoint(x, y);
+            schedule();
+        }
+
+        window.addEventListener('mousemove', e => {
+            onPointerMove(e.clientX, e.clientY);
+        }, { passive: true });
+
+        window.addEventListener('pointermove', e => {
+            if (e.pointerType === 'touch') return;
+            onPointerMove(e.clientX, e.clientY);
+        }, { passive: true });
+
+        document.documentElement.addEventListener('mouseleave', () => {
+            targetStrength = 0;
+            hoveredEl = null;
+            targetBoxStrength = 0;
+            schedule();
+        });
+
+        window.addEventListener('blur', () => {
+            targetStrength = 0;
+            hoveredEl = null;
+            targetBoxStrength = 0;
+            schedule();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && needsDraw) {
+                schedule();
+            }
+        });
+
+        if (typeof MutationObserver === 'function') {
+            new MutationObserver(() => {
+                needsDraw = true;
+                schedule();
+            }).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme'],
+            });
+        }
+
+        resize();
+    }
+
+    function insertLayout() {
+        const activePage = detectPage();
+        const pathPrefix = activePage === 'home' ? '' : '../';
+        const homeHref = activePage === 'home' ? '#hero' : pathPrefix;
+
+        const header = document.getElementById('header');
+        if (header) {
+            const headerLogoClass = activePage === 'home' ? 'header__logo' : 'header__logo header__logo--visible';
+            header.innerHTML = `
+                <div class="header__container">
+                    <a href="${homeHref}" class="${headerLogoClass}" id="headerLogo" aria-label="MineLacs — на главную">
+                        <img src="${pathPrefix}images/logo.png" alt="MineLacs" width="44" height="24">
+                    </a>
+                    <nav class="header__nav" id="headerNav" aria-label="Основная навигация">
+                        <a href="${pathPrefix}onelauncher/" class="nav__item nav__link ${activePage === 'launcher' ? 'nav__link--active' : ''}"${activePage === 'launcher' ? ' aria-current="page"' : ''}>Лаунчер</a>
+                        <div class="nav__item nav__dropdown">
+                            <div class="nav__dropdown-trigger">
+                                <a href="${homeHref}" class="nav__link ${activePage === 'home' ? 'nav__link--active' : ''}"${activePage === 'home' ? ' aria-current="page"' : ''}>Главная</a>
+                                <button type="button" class="nav__dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="homeDropdownMenu" aria-label="Разделы главной страницы">
+                                    <svg class="nav__arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                            </div>
+                            <div class="dropdown__menu" id="homeDropdownMenu">
+                                <a href="${activePage === 'home' ? '#why-us' : pathPrefix + '#why-us'}" class="dropdown__link">Почему мы?</a>
+                                <a href="${activePage === 'home' ? '#team' : pathPrefix + '#team'}" class="dropdown__link">Команда</a>
+                                <a href="${activePage === 'home' ? '#faq' : pathPrefix + '#faq'}" class="dropdown__link">Частые вопросы</a>
+                                <a href="${activePage === 'home' ? '#links' : pathPrefix + '#links'}" class="dropdown__link">Наши ссылки</a>
+                            </div>
                         </div>
+                        <a href="${pathPrefix}download/" class="nav__item nav__link ${activePage === 'download' ? 'nav__link--active' : ''}"${activePage === 'download' ? ' aria-current="page"' : ''}>Сборка</a>
+                    </nav>
+                    <div class="header__actions">
+                        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+                            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                            </svg>
+                            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="burger-menu" id="burgerMenu" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+                            <span></span><span></span><span></span>
+                        </button>
                     </div>
-                    <a href="${pathPrefix}download/" class="nav__item nav__link ${activePage === 'download' ? 'nav__link--active' : ''}">Сборка</a>
-                </nav>
-                <div class="header__actions">
-                    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
-                        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                        </svg>
-                        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="5"/>
-                            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                        </svg>
-                    </button>
-                    <button class="burger-menu" id="burgerMenu" aria-label="Меню">
-                        <span></span><span></span><span></span>
-                    </button>
                 </div>
-            </div>
-        `;
-    }
+            `;
+        }
 
-    const mobileMenu = document.getElementById('mobileMenu');
-    if (mobileMenu) {
-        mobileMenu.innerHTML = `
-            <div class="mobile-menu__overlay" id="mobileOverlay"></div>
-            <div class="mobile-menu__panel">
-                <nav class="mobile-menu__nav">
-                    <a href="${activePage === 'home' ? '#hero' : pathPrefix}" class="mobile-menu__link">Главная</a>
-                    <a href="${activePage === 'home' ? '#why-us' : pathPrefix + '#why-us'}" class="mobile-menu__link">Почему мы?</a>
-                    <a href="${activePage === 'home' ? '#team' : pathPrefix + '#team'}" class="mobile-menu__link">Команда</a>
-                    <a href="${activePage === 'home' ? '#faq' : pathPrefix + '#faq'}" class="mobile-menu__link">Частые вопросы</a>
-                    <a href="${activePage === 'home' ? '#links' : pathPrefix + '#links'}" class="mobile-menu__link">Наши ссылки</a>
-                    <div class="mobile-menu__divider"></div>
-                    <a href="${pathPrefix}onelauncher/" class="mobile-menu__link">Лаунчер</a>
-                    <a href="${pathPrefix}download/" class="mobile-menu__link">Сборка</a>
-                </nav>
-            </div>
-        `;
-    }
-
-    const footer = document.querySelector('.footer');
-    if (footer) {
-        footer.innerHTML = `
-            <div class="container">
-                <div class="footer__top">
-                    <img src="${pathPrefix}images/logo.png" alt="MineLacs" class="footer__logo" width="48" loading="lazy">
-                    <p class="footer__brand">MineLacs, 2023-<span id="currentYear"></span></p>
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (mobileMenu) {
+            mobileMenu.setAttribute('role', 'dialog');
+            mobileMenu.setAttribute('aria-modal', 'true');
+            mobileMenu.setAttribute('aria-label', 'Меню навигации');
+            mobileMenu.setAttribute('aria-hidden', 'true');
+            mobileMenu.innerHTML = `
+                <div class="mobile-menu__overlay" id="mobileOverlay"></div>
+                <div class="mobile-menu__panel">
+                    <nav class="mobile-menu__nav" aria-label="Мобильная навигация">
+                        <a href="${homeHref}" class="mobile-menu__link">Главная</a>
+                        <a href="${activePage === 'home' ? '#why-us' : pathPrefix + '#why-us'}" class="mobile-menu__link">Почему мы?</a>
+                        <a href="${activePage === 'home' ? '#team' : pathPrefix + '#team'}" class="mobile-menu__link">Команда</a>
+                        <a href="${activePage === 'home' ? '#faq' : pathPrefix + '#faq'}" class="mobile-menu__link">Частые вопросы</a>
+                        <a href="${activePage === 'home' ? '#links' : pathPrefix + '#links'}" class="mobile-menu__link">Наши ссылки</a>
+                        <div class="mobile-menu__divider"></div>
+                        <a href="${pathPrefix}onelauncher/" class="mobile-menu__link">Лаунчер</a>
+                        <a href="${pathPrefix}download/" class="mobile-menu__link">Сборка</a>
+                    </nav>
                 </div>
-                <p class="footer__copyright">© Все права защищены.</p>
-                <p class="footer__disclaimer">Not an official Minecraft product. We are in no way affiliated with or endorsed by Mojang Synergies AB, Microsoft Corporation or other rightsholders.</p>
-            </div>
-        `;
-    }
-}
+            `;
+        }
 
-// Render layout synchronously before setup scripts run
-insertLayout();
+        const footer = document.querySelector('.footer');
+        if (footer) {
+            footer.innerHTML = `
+                <div class="container">
+                    <div class="footer__top">
+                        <img src="${pathPrefix}images/logo.png" alt="MineLacs" class="footer__logo" width="48" height="26" loading="lazy">
+                        <p class="footer__brand"><span class="footer__brand-name">MineLacs</span>, 2023-<span id="currentYear"></span></p>
+                    </div>
+                    <p class="footer__copyright">© Все права защищены.</p>
+                    <p class="footer__disclaimer">Not an official Minecraft product. We are in no way affiliated with or endorsed by Mojang Synergies AB, Microsoft Corporation or other rightsholders.</p>
+                </div>
+            `;
+        }
+    }
+
+    window.MineLacs = Object.assign(window.MineLacs || {}, {
+        safeStorageGet,
+        safeStorageSet,
+        prefersReducedMotion,
+        initThemeToggle,
+        initDropdowns,
+        initMobileMenu,
+        initPreloader,
+        initBackToTop,
+        initScrollReveal,
+        setCurrentYear,
+    });
+
+    insertLayout();
+    initInteractiveDots();
+})();

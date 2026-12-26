@@ -1,0 +1,17 @@
+{
+  "name": "MineLacs",
+  "short_name": "MineLacs",
+  "description": "Уникальный Minecraft сервер с собственными разработками, дружным комьюнити и лаунчером OneLauncher.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#111111",
+  "theme_color": "#FF8C00",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/images/favicon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

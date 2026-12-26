@@ -2,36 +2,91 @@
 <html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <script>if (history.scrollRestoration) history.scrollRestoration = 'manual';</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OneLauncher - MineLacs</title>
-    <meta name="description" content="OneLauncher - специальный лаунчер MineLacs с автообновлением сборки, встроенной Java и быстрой установкой. Скачай для Windows или Linux.">
-    <meta property="og:title" content="OneLauncher - MineLacs">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'self'; object-src 'none'; form-action 'self';">
+    <script src="../js/theme-init.js"></script>
+    <title>OneLauncher — MineLacs</title>
+    <meta name="description" content="OneLauncher — специальный лаунчер MineLacs с автообновлением сборки, встроенной Java и быстрой установкой. Скачай для Windows или Linux.">
+    <meta property="og:title" content="OneLauncher — MineLacs">
     <meta property="og:description" content="Специальный лаунчер MineLacs с автообновлением сборки и встроенной Java.">
-    <meta property="og:image" content="https://minelacs.fun/images/logo.png">
-    <meta property="og:url" content="https://minelacs.fun/onelauncher/">
+    <meta property="og:image" content="https://minelacs.online/images/logo.png">
+    <meta property="og:image:width" content="1024">
+    <meta property="og:image:height" content="553">
+    <meta property="og:image:alt" content="Логотип Minecraft сервера MineLacs">
+    <meta property="og:url" content="https://minelacs.online/onelauncher/">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="MineLacs">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OneLauncher — MineLacs">
+    <meta name="twitter:description" content="Специальный лаунчер MineLacs с автообновлением сборки и встроенной Java.">
+    <meta name="twitter:image" content="https://minelacs.online/images/logo.png">
     <meta name="theme-color" content="#FF8C00">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com;">
-    <link rel="canonical" href="https://minelacs.fun/onelauncher/">
+    <link rel="canonical" href="https://minelacs.online/onelauncher/">
     <link rel="icon" type="image/png" href="../images/favicon.png">
+    <link rel="apple-touch-icon" href="../images/favicon.png">
+    <link rel="manifest" href="../site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="launcher.css">
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css?v=14">
+    <link rel="stylesheet" href="launcher.css?v=4">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "name": "OneLauncher",
+                "operatingSystem": "Windows 10/11, Linux",
+                "applicationCategory": "GameApplication",
+                "url": "https://minelacs.online/onelauncher/",
+                "description": "Специальный лаунчер MineLacs с автообновлением сборки, встроенной Java и лёгким переносом настроек из других лаунчеров.",
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "RUB"
+                }
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Главная",
+                        "item": "https://minelacs.online/"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "OneLauncher",
+                        "item": "https://minelacs.online/onelauncher/"
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
+    <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":16747520,"components":[{"type":9,"components":[{"type":10,"content":"## OneLauncher — MineLacs\nСпециальный лаунчер с автообновлением сборки, встроенной Java и переносом настроек из других лаунчеров.\n-# Windows 10/11 · Linux (.deb / .AppImage)"}],"accessory":{"type":11,"media":{"url":"https://minelacs.online/images/onelauncher.png"}}},{"type":14,"divider":true,"spacing":1},{"type":1,"components":[{"type":2,"style":5,"label":"Скачать лаунчер","url":"https://minelacs.online/onelauncher/"},{"type":2,"style":5,"label":"Сборка вручную","url":"https://minelacs.online/download/"},{"type":2,"style":5,"label":"Сайт MineLacs","url":"https://minelacs.online/"}]}]}}</script>
 </head>
-<body>
+<body data-page="launcher">
+    <a href="#main-content" class="skip-link">Перейти к содержимому</a>
 
-    <div class="preloader" id="preloader">
-        <img src="../images/logo.png" alt="" class="preloader__logo" width="64" height="48">
+    <div class="preloader" id="preloader" aria-hidden="true">
+        <img src="../images/logo.png" alt="" class="preloader__logo" width="64" height="35">
     </div>
 
     <noscript>
         <div class="noscript-banner">
             <div>
                 <p class="noscript-banner__title">JavaScript отключён</p>
-                <p class="noscript-banner__text">Для работы сайта MineLacs необходим JavaScript.</p>
+                <p class="noscript-banner__text">Для полной работы сайта MineLacs (меню, загрузка актуальных версий OneLauncher) необходим JavaScript. Включите его в настройках браузера.</p>
+                <div class="noscript-banner__links">
+                    <a href="../">Главная</a>
+                    <a href="../download/">Сборка</a>
+                    <a href="https://github.com/OneLacs-Project/onelauncher/releases/latest" target="_blank" rel="noopener noreferrer">Релизы на GitHub</a>
+                </div>
             </div>
         </div>
     </noscript>
@@ -42,104 +97,118 @@
     <!-- Mobile Menu -->
     <div class="mobile-menu" id="mobileMenu"></div>
 
-    <main>
-        <section class="launcher-section">
+    <main id="main-content">
+        <section class="page-section">
             <div class="container">
 
-                <!-- Героическая секция -->
+                <!-- Hero -->
                 <div class="launcher-hero reveal">
-                    <img src="../images/2/onelauncher.png" alt="OneLauncher" class="launcher-hero__logo" width="120" height="120" loading="lazy">
+                    <picture>
+                        <source srcset="../images/onelauncher.webp" type="image/webp">
+                        <img src="../images/onelauncher.png" alt="OneLauncher" class="launcher-hero__logo" width="120" height="120">
+                    </picture>
                     <h1 class="launcher-hero__title">OneLauncher</h1>
                     <p class="launcher-hero__subtitle">Специальный лаунчер MineLacs для игры на сервере с автоматическим обновлением сборки</p>
                 </div>
 
-                <!-- Карточка загрузки -->
-                <div class="launcher-download reveal" id="launcherDownload">
-                    <h2 class="launcher-download__title">Скачать OneLauncher</h2>
-                    <div class="launcher-download__loading" id="launcherLoading">
-                        <div class="spinner"></div>
-                        <p>Загрузка...</p>
+                <!-- Карточка загрузки (единый стиль со страницей сборки) -->
+                <div class="release-card reveal" id="launcherDownload" aria-live="polite">
+                    <div class="release-loading" id="launcherLoading">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <p>Загрузка информации о лаунчере...</p>
                     </div>
-                    <div class="launcher-download__error" id="launcherError" style="display:none;">
-                        <p>Не удалось загрузить данные.</p>
-                        <button class="launcher-retry" id="launcherRetry">Повторить</button>
-                    </div>
-                    <div class="launcher-download__content" id="launcherContent" style="display:none;">
-                        <div class="launcher-download__version" id="launcherVersion"></div>
-                        <div class="launcher-download__buttons" id="launcherButtons"></div>
-                    </div>
-                </div>
-
-                <!-- Заголовок преимуществ -->
-                <div class="launcher-marquee__header reveal">
-                    <h2 class="launcher-marquee__title">Преимущества OneLauncher</h2>
-                    <p class="launcher-marquee__subtitle">Всё необходимое для комфортной игры на сервере</p>
-                    <div class="launcher__scroll-hint">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="7 13 12 18 17 13"></polyline>
-                            <polyline points="7 6 12 11 17 6"></polyline>
+                    <div class="release-error" id="launcherError" hidden>
+                        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
                         </svg>
+                        <p>Не удалось загрузить данные о лаунчере.</p>
+                        <button type="button" class="btn-retry" id="launcherRetry">Повторить</button>
+                    </div>
+                    <div class="release-content" id="launcherContent" hidden>
+                        <div class="release-stale-notice" id="launcherStale" hidden>
+                            Показана сохранённая версия — GitHub API временно недоступен.
+                        </div>
+                        <div class="release-info">
+                            <h2 class="release-info__name" id="launcherName">Актуальная версия</h2>
+                            <div class="release-info__meta">
+                                <span class="release-meta__item" id="launcherDate">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    <span id="launcherDateText"></span>
+                                </span>
+                                <span class="release-meta__item" id="launcherDownloads">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    <span id="launcherDownloadsText"></span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="release-actions" id="launcherButtons"></div>
                     </div>
                 </div>
 
-                <!-- Marquee (один набор; JS добавит копии) -->
-                <div class="launcher-marquee reveal">
-                    <div class="launcher-marquee__track">
-                        <div class="marquee-item">
-                            <div class="marquee-item__icon">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="12" cy="7" r="4"/>
-                                </svg>
-                            </div>
-                            <h3 class="marquee-item__title">Система скинов</h3>
-                            <p class="marquee-item__desc">Установите собственный скин в лаунчере, и он применится на сервере с помощью команды <code>/skin set onelauncher</code>.</p>
+                <!-- Преимущества (чистая Bento-сетка 2 + 3) -->
+                <div class="features-header reveal">
+                    <h2 class="features-header__title">Преимущества OneLauncher</h2>
+                    <p class="features-header__subtitle">Всё необходимое для комфортной игры на сервере</p>
+                </div>
+
+                <div class="features-grid features-grid--launcher">
+                    <div class="feature-card reveal">
+                        <div class="feature-card__icon">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/>
+                                <path d="M2 13h10"/>
+                                <path d="m9 16 3-3-3-3"/>
+                            </svg>
                         </div>
-                        <div class="marquee-item">
-                            <div class="marquee-item__icon">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                                    <polyline points="17 6 23 6 23 12"/>
-                                </svg>
-                            </div>
-                            <h3 class="marquee-item__title">Автообновление</h3>
-                            <p class="marquee-item__desc">Лаунчер и сборка обновляются автоматически - всегда актуальная версия сборки.</p>
+                        <h3 class="feature-card__title">Лёгкий перенос</h3>
+                        <p class="feature-card__desc">Импорт биндов, графики, скриншотов, ресурспаков, шейдеров и меток Xaero из Обычного, Prism Launcher, MultiMC, Modrinth App, CurseForge или любой папки вручную.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-card__icon">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                                <polyline points="17 6 23 6 23 12"/>
+                            </svg>
                         </div>
-                        <div class="marquee-item">
-                            <div class="marquee-item__icon">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M2 20h20"/>
-                                    <path d="M5 20V8.2c0-1.12 0-1.68.218-2.108a2 2 0 0 1 .874-.874C6.52 5 7.08 5 8.2 5h7.6c1.12 0 1.68 0 2.108.218a2 2 0 0 1 .874.874C19 6.52 19 7.08 19 8.2V20"/>
-                                    <path d="M9 9h6"/><path d="M9 13h6"/>
-                                </svg>
-                            </div>
-                            <h3 class="marquee-item__title">Встроенная Java</h3>
-                            <p class="marquee-item__desc">Не нужно устанавливать Java отдельно - всё уже настроено и оптимизировано внутри.</p>
+                        <h3 class="feature-card__title">Автообновление</h3>
+                        <p class="feature-card__desc">Лаунчер и сборка обновляются автоматически — всегда актуальная версия сборки.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-card__icon">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 20h20"/>
+                                <path d="M5 20V8.2c0-1.12 0-1.68.218-2.108a2 2 0 0 1 .874-.874C6.52 5 7.08 5 8.2 5h7.6c1.12 0 1.68 0 2.108.218a2 2 0 0 1 .874.874C19 6.52 19 7.08 19 8.2V20"/>
+                                <path d="M9 9h6"/><path d="M9 13h6"/>
+                            </svg>
                         </div>
-                        <div class="marquee-item">
-                            <div class="marquee-item__icon">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-                                </svg>
-                            </div>
-                            <h3 class="marquee-item__title">Быстрая установка</h3>
-                            <p class="marquee-item__desc">Скачал лаунчер, запустил и сразу играешь. Без лишней возни с настройками.</p>
+                        <h3 class="feature-card__title">Встроенная Java</h3>
+                        <p class="feature-card__desc">Не нужно устанавливать Java отдельно — всё уже настроено и оптимизировано внутри.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-card__icon">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
                         </div>
-                        <div class="marquee-item">
-                            <div class="marquee-item__icon">
-                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
-                                </svg>
-                            </div>
-                            <h3 class="marquee-item__title">Статистика</h3>
-                            <p class="marquee-item__desc">Отслеживай своё время в игре и другие полезные статистические показатели.</p>
+                        <h3 class="feature-card__title">Быстрая установка</h3>
+                        <p class="feature-card__desc">Скачал лаунчер, запустил и сразу играешь. Без лишней возни с настройками.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-card__icon">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                            </svg>
                         </div>
+                        <h3 class="feature-card__title">Статистика</h3>
+                        <p class="feature-card__desc">Отслеживай своё время в игре и другие полезные статистические показатели.</p>
                     </div>
                 </div>
 
                 <!-- Системные требования -->
                 <div class="launcher-req reveal">
-                    <h3 class="launcher-req__title">Системные требования</h3>
+                    <h2 class="launcher-req__title">Системные требования</h2>
                     <div class="launcher-req__grid">
                         <div class="launcher-req__item">
                             <span class="launcher-req__label">ОС</span>
@@ -155,7 +224,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </section>
     </main>
@@ -163,11 +231,12 @@
     <!-- Footer -->
     <footer class="footer"></footer>
 
-    <button class="back-to-top" id="backToTop" aria-label="Наверх">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+    <button type="button" class="back-to-top" id="backToTop" aria-label="Наверх">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
     </button>
 
-    <script src="../js/common.js"></script>
-    <script src="launcher.js"></script>
+    <script src="../js/common.js?v=11"></script>
+    <script src="../js/github-release.js"></script>
+    <script src="launcher.js?v=3"></script>
 </body>
 </html>
